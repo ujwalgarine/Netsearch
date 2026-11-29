@@ -203,7 +203,7 @@ form.addEventListener('submit', async (e) => {
   start.disabled = true;
   start.firstChild.textContent = 'Setting the table… ';
   try {
-    const s = await request('POST', '/api/practice', { connection_id: connSelect.value, goal, mood: data.get('mood'), length: data.get('length') });
+    const s = await request('POST', '/api/practice', { connection_id: connSelect.value, goal, mood: data.get('mood'), length: data.get('length'), mode: data.get('mode') || 'text' });
     navigate(`/app/practice/${s.id}`);
   } catch (err) {
     formError.textContent = err.message;
@@ -230,7 +230,8 @@ async function openPracticeSession(seq, id) {
   }
   if (seq !== pr.seq) return;
   pr.session = s;
-  if (s.status === 'active') renderChat(s);
+  if (s.status === 'active' && s.mode === 'voice' && typeof renderVoice === 'function') renderVoice(s);
+  else if (s.status === 'active') renderChat(s);
   else renderReport(s, s.report);
 }
 
@@ -447,6 +448,7 @@ $('pr-hint-use').addEventListener('click', () => {
 $('pr-end').addEventListener('click', () => endPractice());
 
 async function endPractice() {
+  if (typeof voiceBeforeEnd === 'function') await voiceBeforeEnd(); // save a live voice call first
   const s = pr.session;
   if (!s || s.ending) return;
   s.ending = true;
@@ -470,7 +472,8 @@ async function endPractice() {
   } catch (err) {
     toast(`Couldn't finish: ${err.message}`);
     s.ending = false;
-    renderChat(s);
+    if (s.mode === 'voice' && typeof renderVoice === 'function') renderVoice(s);
+    else renderChat(s);
   } finally {
     prInput.disabled = false;
   }
@@ -502,7 +505,7 @@ function renderReport(s, report) {
   const h = el('h2', 'page-title');
   h.append(document.createTextNode('How it went with '), el('span', 'accent', s.persona?.first_name ?? 'them'), document.createTextNode('.'));
   const meta = el('p', 'pr-report-meta mono');
-  meta.textContent = [s.connection?.name && `For ${s.connection.name}`, fmtDay(s.ended_at || s.created_at), s.goal, `${MOOD_LABEL[s.mood] ?? s.mood} mood`].filter(Boolean).join(' · ');
+  meta.textContent = [s.connection?.name && `For ${s.connection.name}`, fmtDay(s.ended_at || s.created_at), s.goal, `${MOOD_LABEL[s.mood] ?? s.mood} mood`, s.mode === 'voice' && 'Voice'].filter(Boolean).join(' · ');
   head.append(back, el('p', 'label', `Fig. 04 · Debrief${s.demo ? ' · Demo' : ''}`), h, meta);
   root.append(head);
 
@@ -651,6 +654,7 @@ function followUpCard(text, s) {
 
 function transcriptCard(s) {
   const d = el('details', 'pr-card pr-transcript');
+  d.open = true; // show the full transcript at the end of every practice chat, text or voice
   const sum = el('summary');
   const users = s.messages.filter((m) => m.role === 'user').length;
   sum.append(el('span', 'pr-card-title', 'Transcript'), el('span', 'label', `${users} ${users === 1 ? 'turn' : 'turns'}`));
