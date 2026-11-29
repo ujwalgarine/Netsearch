@@ -1,7 +1,7 @@
 # design.md: "Sky & Signal"
 
 The visual system for the landing page, the sign-in pages and the app (chat + network map).
-Product name: **NetPrep**.
+Product name: **Netsearch**.
 
 ---
 
@@ -9,7 +9,7 @@ Product name: **NetPrep**.
 
 **Clear sky, white paper, one confident blue: a calm place to plan who to meet.**
 
-Blue and white is the palette people already trust with their money, their health and their calendar. NetPrep asks students to share goals and reach out to strangers, so the design should feel open, steady and precise, never loud or mysterious. Atmosphere comes from the sky (a soft radial blue gradient) and from living detail (moss that grows under the cursor, dotted connections). Everything else is clean white surfaces, navy ink and hairlines.
+Blue and white is the palette people already trust with their money, their health and their calendar. Netsearch asks students to share goals and reach out to strangers, so the design should feel open, steady and precise, never loud or mysterious. Atmosphere comes from the sky (a soft radial blue gradient) and from living detail (moss that grows under the cursor, dotted connections). Everything else is clean white surfaces, navy ink and hairlines.
 
 ### Principles
 1. **Sky for moments, paper for work.** The sky gradient is reserved for entry points: the landing hero, sign-in / sign-up and the closing banner. Working surfaces (the app, the landing sections) are white and near-white with navy text.
@@ -205,10 +205,10 @@ Max content width 1200px, 24px gutters (16px on phones). Sections 160px apart (9
 4. **Proof**: outcome statements on staggered outline cards. Real numbers only, never invented metrics.
 5. **Practice preview**: headline left, a white transcript card right.
 6. **Closing banner**: a `--r-lg` strip of the sky gradient with drifting white dots, white headline and a sky CTA.
-7. **Footer**: hairline top border, mono links, `© 2026 NetPrep`.
+7. **Footer**: hairline top border, mono links, `© 2026 Netsearch`.
 
 ### 7.2 Hero: "Every person has a story."
-Built from the easylog hero prompt, adapted to this codebase: vanilla JS (`public/landing-hero.js`) + GSAP 3.15 from cdnjs instead of React/Vite, NetPrep copy, and a white CTA instead of lime. A bare log floats on the sky; moss grows wherever the cursor moves and fades about a second after it leaves.
+Built from the easylog hero prompt, adapted to this codebase: vanilla JS (`public/landing-hero.js`) + GSAP 3.15 from cdnjs instead of React/Vite, Netsearch copy, and a white CTA instead of lime. A bare log floats on the sky; moss grows wherever the cursor moves and fades about a second after it leaves.
 
 **Scale.** Every size is in design px: `--u = min(100vw / 1440, 100svh / 760)` on desktop, `min(100vw / 415, 100svh / 760)` below 1024px. Borders and blur radii stay in CSS px. The canvas reads the unit from a hidden probe `calc(100 * var(--u))` wide.
 

@@ -1,4 +1,4 @@
-# NetPrep architecture
+# Netsearch architecture
 
 Read this first before changing the app. It covers the file map, routes, database, auth flow and tests.
 
@@ -180,7 +180,7 @@ Supabase setup (once):
 
 What the tests do:
 - They start `server.js` on a random port in demo mode (`OPENAI_API_KEY` and `EXA_API_KEY` are blanked for the child process) against the Supabase project in `.env`.
-- They create throwaway users named `netprep-test-<run>-<who>@example.com` and delete them through `DELETE /api/account` at the end.
+- They create throwaway users named `netsearch-test-<run>-<who>@example.com` and delete them through `DELETE /api/account` at the end.
 - They skip themselves when Supabase isn't configured.
 - Supabase has its own auth rate limits, so running the suite many times in a row can hit a 429 from Supabase.
 - The check that the stored hash starts with `$2` is marked `todo`, because the public key can't read `auth.users`. Check it in the Supabase dashboard instead.

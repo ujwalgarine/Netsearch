@@ -1,6 +1,6 @@
 // API tests: node:test + global fetch against a real server started on a random port.
 // The server runs in demo mode (no OpenAI or Exa calls) against the Supabase project in .env.
-// Each run creates throwaway users (netprep-test-…@example.com) and deletes them at the end.
+// Each run creates throwaway users (netsearch-test-…@example.com) and deletes them at the end.
 //
 // Needs: SUPABASE_URL and SUPABASE_ANON_KEY in .env, supabase/schema.sql applied, and
 // "Confirm email" turned off in Supabase. Run with: npm test
@@ -15,7 +15,7 @@ const created = []; // clients whose accounts still need deleting
 const email = makeEmail('api');
 const signUp = (who, name = `Test ${who}`) => signUpAs(email(who), created, name);
 
-describe('NetPrep API', { skip: configured ? false : 'SUPABASE_URL / SUPABASE_ANON_KEY not set in .env' }, () => {
+describe('Netsearch API', { skip: configured ? false : 'SUPABASE_URL / SUPABASE_ANON_KEY not set in .env' }, () => {
   before(async () => {
     ({ child: server, base } = await startServer());
   });

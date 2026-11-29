@@ -19,7 +19,7 @@ export const setBase = (b) => { base = b; };
 
 export function makeEmail(prefix) {
   const runId = Math.random().toString(36).slice(2, 8);
-  return (who) => `netprep-test-${prefix}-${runId}-${who}@example.com`;
+  return (who) => `netsearch-test-${prefix}-${runId}-${who}@example.com`;
 }
 
 // A tiny browser stand-in: keeps cookies and sends this site's Origin on writes.

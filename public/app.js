@@ -1,5 +1,5 @@
 // Working title shown in the header. Change it here.
-const APP_NAME = 'NetPrep';
+const APP_NAME = 'Netsearch';
 const PEOPLE_PER_SEARCH = 4;
 
 const state = {
@@ -174,7 +174,9 @@ function closeMenus() {
 // Chat panel: collapsible, with older history folded away
 // ---------------------------------------------------------------------------
 
-const CHAT_KEY = 'netprep:chat-collapsed';
+const CHAT_KEY = 'netsearch:chat-collapsed';
+// Read once from the key used before the rename, so saved layouts carry over.
+const storedPref = (key, oldKey) => localStorage.getItem(key) ?? localStorage.getItem(oldKey);
 const VISIBLE_MESSAGES = 4; // the latest exchange or two stay visible; older ones fold
 let chatCollapsed = false;
 let historyExpanded = false;
@@ -197,7 +199,7 @@ function compactHistory() {
   els.showEarlier.textContent = `Show ${hide} earlier ${hide === 1 ? 'message' : 'messages'}`;
 }
 
-try { setChatCollapsed(localStorage.getItem(CHAT_KEY) === '1'); } catch {}
+try { setChatCollapsed(storedPref(CHAT_KEY, 'netprep:chat-collapsed') === '1'); } catch {}
 
 // ---------------------------------------------------------------------------
 // Toast with undo: every destructive edit can be taken back from right here
@@ -1717,7 +1719,7 @@ function dismissDetail() {
 // Widths are remembered in this browser and kept within limits that leave the map usable.
 // ---------------------------------------------------------------------------
 
-const SIZE_KEY = 'netprep:panel-sizes';
+const SIZE_KEY = 'netsearch:panel-sizes';
 const phone = window.matchMedia('(max-width: 760px)');
 const mapWidth = () => document.querySelector('.map').clientWidth;
 
@@ -1751,7 +1753,7 @@ const panels = {
 const sizes = { chat: panels.chat.def, detail: panels.detail.def };
 const previous = {}; // width to return to when un-widening
 try {
-  Object.assign(sizes, JSON.parse(localStorage.getItem(SIZE_KEY)) ?? {});
+  Object.assign(sizes, JSON.parse(storedPref(SIZE_KEY, 'netprep:panel-sizes')) ?? {});
 } catch {}
 
 function setSize(name, px, { persist = false } = {}) {

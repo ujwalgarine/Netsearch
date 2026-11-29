@@ -1,4 +1,4 @@
--- NetPrep database schema (Supabase / Postgres).
+-- Netsearch database schema (Supabase / Postgres).
 -- Paste the whole file into Supabase: SQL Editor -> New query -> Run. Safe to run more than once.
 --
 -- Users and sessions live in Supabase Auth (auth.users / auth.sessions); every table here
