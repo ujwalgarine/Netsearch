@@ -1,0 +1,7 @@
+/* "From their profile" block at the top of the Work tab (public/profile.js). */
+.pf-block { margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--bg-1); }
+.pf-title { margin: 0 0 8px; }
+.pf-group + .pf-group { margin-top: 10px; }
+.pf-label { margin: 0 0 4px; font-family: var(--font-mono); font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.04em; }
+.pf-list { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--text-2); }
+.pf-list li + li { margin-top: 2px; }

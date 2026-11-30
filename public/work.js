@@ -5,7 +5,7 @@
 // putMap, snapshot, commit, post, el, button, iconButton, toast, copyText, $.
 
 const WORK_TTL_MS = 30 * 86_400_000; // looked up again after 30 days
-const WORK_KIND = { repo: 'Repo', project: 'Project', paper: 'Paper', role: 'Role', site: 'Website', post: 'Post', answer: 'Answer', talk: 'Talk' };
+const WORK_KIND = { repo: 'Repo', project: 'Project', paper: 'Paper', role: 'Role', site: 'Website', post: 'Post', answer: 'Answer', talk: 'Talk', model: 'Model', dataset: 'Dataset', space: 'Space', kaggle: 'Kaggle', hackathon: 'Hackathon', patent: 'Patent' };
 const workBusy = new Set();   // person ids being looked up
 const workErrors = new Map(); // person id -> message from the last try
 let workTimer = 0;
@@ -123,13 +123,14 @@ function workPanelContent(branchId, p) {
     return out;
   }
   if (w.demo) out.push(el('p', 'work-note', 'Demo data. With EXA_API_KEY set, this shows their real work.'));
+  if (w.profile && typeof profileBlock === 'function') out.push(profileBlock(w.profile)); // public/profile.js
   if (w.items?.length) out.push(workList(w, { onNotThem: (item) => notThem(branchId, p.id, item) }));
-  else out.push(el('p', 'why', "No public work found that we could tie to their profile."));
+  else out.push(el('p', 'why', w.profile ? 'No other public work (repos, papers, posts, talks) found that we could tie to their profile.' : 'No public work found that we could tie to their profile.'));
   if (w.skipped?.length) {
     out.push(el('p', 'work-note', `Left out ${w.skipped.length === 1 ? 'a linked account' : `${w.skipped.length} linked accounts`} that didn't look like them.`));
   }
   if (w.notes?.length) {
-    const what = { Profile: 'their profile page', Website: 'their website', Talks: 'speaker pages', 'Talking points': 'the openers' };
+    const what = { Profile: 'their profile page', 'Profile details': 'their profile details', 'More sources': 'some sources (Hugging Face, Devpost, papers, patents or posts)', Website: 'their website', Talks: 'speaker pages', 'Talking points': 'the openers' };
     const names = [...new Set(w.notes.map((n) => n.split(':')[0]))].map((n) => what[n] ?? n);
     out.push(el('p', 'work-note', `Couldn't read ${names.join(' or ')} this time, so this may be incomplete. Check again later.`));
   }
