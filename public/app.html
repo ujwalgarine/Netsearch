@@ -11,9 +11,11 @@
   <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/light/style.css" />
   <link rel="stylesheet" href="/tokens.css" />
   <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/profile.css" />
   <link rel="stylesheet" href="/shell.css" />
   <link rel="stylesheet" href="/insights.css" />
   <link rel="stylesheet" href="/practice.css" />
+  <link rel="stylesheet" href="/voice.css" />
 </head>
 <body>
   <div class="shell">
@@ -245,6 +247,28 @@
             </div>
           </fieldset>
 
+          <fieldset class="pr-step">
+            <legend><span class="pr-num">05</span>Their tone</legend>
+            <div class="pr-options pr-tones" role="radiogroup">
+              <label class="pr-option"><input type="radio" name="tone" value="casual" /><i class="ph-light ph-coffee" aria-hidden="true"></i><span><strong>Casual</strong><small>Relaxed, jokes, first names</small></span></label>
+              <label class="pr-option"><input type="radio" name="tone" value="professional" checked /><i class="ph-light ph-briefcase" aria-hidden="true"></i><span><strong>Professional</strong><small>Friendly but businesslike</small></span></label>
+              <label class="pr-option"><input type="radio" name="tone" value="formal" /><i class="ph-light ph-buildings" aria-hidden="true"></i><span><strong>Formal</strong><small>Reserved, expects polish</small></span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="pr-step" id="pr-mode-step" hidden>
+            <legend><span class="pr-num">06</span>How you'll talk</legend>
+            <div class="pr-options pr-modes" role="radiogroup">
+              <label class="pr-option"><input type="radio" name="mode" value="text" checked /><i class="ph-light ph-chat-text" aria-hidden="true"></i><span><strong>Text</strong><small>Type back and forth</small></span></label>
+              <label class="pr-option"><input type="radio" name="mode" value="voice" /><i class="ph-light ph-microphone" aria-hidden="true"></i><span><strong>Voice</strong><small>Talk out loud, like a real call</small></span></label>
+            </div>
+            <div class="segmented pr-voice-gender" id="pr-voice-gender" role="radiogroup" aria-label="Their voice" hidden>
+              <label class="seg-opt"><input type="radio" name="voice_gender" value="auto" checked /><span>Voice: auto (their pronouns)</span></label>
+              <label class="seg-opt"><input type="radio" name="voice_gender" value="female" /><span>Female</span></label>
+              <label class="seg-opt"><input type="radio" name="voice_gender" value="male" /><span>Male</span></label>
+            </div>
+          </fieldset>
+
           <p id="pr-form-error" class="field-error" role="alert" hidden></p>
           <button id="pr-start" class="pill pill-primary pr-start" type="submit">Start the chat <i class="ph-light ph-arrow-right arrow" aria-hidden="true"></i></button>
         </form>
@@ -302,6 +326,44 @@
         <details id="pr-side-details" class="pr-side-details" open>
           <summary class="label"><i class="ph-light ph-note" aria-hidden="true"></i>Cheat sheet</summary>
           <div id="pr-side-body"></div>
+        </details>
+      </aside>
+    </div>
+
+    <!-- Voice call: /app/practice/:id while active, for voice sessions -->
+    <div id="pr-vchat" class="pr-vchat" hidden>
+      <div class="pr-vmain">
+        <header class="pr-head">
+          <a class="icon-btn" href="/app/practice" data-nav="practice" aria-label="All practice chats"><i class="ph-light ph-arrow-left" aria-hidden="true"></i></a>
+          <div class="pr-who">
+            <span class="pr-avatar" id="vc-avatar" aria-hidden="true"></span>
+            <div class="pr-who-text">
+              <p class="label pr-mode">Voice practice</p>
+              <p class="pr-persona" id="vc-persona"></p>
+            </div>
+          </div>
+          <span class="label vc-timer" id="vc-timer" aria-label="Time left">--:--</span>
+        </header>
+
+        <div class="vc-stage">
+          <div class="vc-orb" id="vc-orb" data-state="idle" aria-hidden="true">
+            <span class="vc-orb-glow"></span><span class="vc-orb-core"></span>
+          </div>
+          <p class="vc-status" id="vc-status" role="status" aria-live="polite">Ready when you are.</p>
+          <div class="vc-captions" id="vc-captions" aria-live="polite"></div>
+        </div>
+
+        <div class="vc-controls">
+          <button id="vc-start" class="pill pill-primary" type="button"><i class="ph-light ph-microphone" aria-hidden="true"></i>Start the call</button>
+          <button id="vc-cut" class="mono-btn" type="button" hidden><i class="ph-light ph-hand-palm" aria-hidden="true"></i>Cut in</button>
+          <button id="vc-end" class="mono-btn pr-end" type="button"><i class="ph-light ph-phone-disconnect" aria-hidden="true"></i>End &amp; get feedback</button>
+        </div>
+        <p class="vc-tip label">Tip: headphones stop {name} from hearing itself. Just start talking to interrupt.</p>
+      </div>
+      <aside class="pr-side" aria-label="Cheat sheet">
+        <details class="pr-side-details" open>
+          <summary class="label"><i class="ph-light ph-note" aria-hidden="true"></i>Cheat sheet</summary>
+          <div id="vc-side-body"></div>
         </details>
       </aside>
     </div>
@@ -415,9 +477,11 @@
   <script src="/field.js"></script>
   <script src="/app.js"></script>
   <script src="/work.js"></script>
+  <script src="/profile.js"></script>
   <script src="/connections.js"></script>
   <script src="/insights.js"></script>
   <script src="/practice.js"></script>
+  <script src="/voice.js"></script>
   <script src="/shell.js"></script>
 </body>
 </html>

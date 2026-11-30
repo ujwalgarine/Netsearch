@@ -1,0 +1,65 @@
+/* Voice practice view: a floating orb that reacts to whoever is talking. */
+.pr-vchat { display: grid; grid-template-columns: minmax(0, 1fr) 340px; height: 100vh; height: 100dvh; }
+.pr-vmain {
+  position: relative; display: grid; grid-template-rows: auto 1fr auto auto; min-width: 0; min-height: 0;
+  background: radial-gradient(60% 40% at 50% 0%, var(--haze), transparent 70%), var(--bg-0);
+}
+.vc-timer { margin-left: auto; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.vc-stage { display: grid; place-items: center; align-content: center; gap: 22px; padding: 24px; min-height: 0; overflow: hidden; }
+.vc-status { margin: 0; font-size: 17px; text-align: center; min-height: 1.5em; }
+.vc-captions { display: grid; gap: 8px; width: min(560px, 100%); }
+.vc-line { margin: 0; padding: 8px 12px; border-radius: 12px; background: var(--bg-1); box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; line-height: 1.45; opacity: 0.55; }
+.vc-line:last-child { opacity: 1; }
+.vc-line .label { margin-right: 8px; }
+.vc-line.you { justify-self: end; }
+
+.vc-controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; padding: 8px 16px 6px; }
+.vc-tip { text-align: center; padding: 0 16px 18px; opacity: 0.7; }
+
+/* ---- the orb ---- */
+.vc-orb {
+  --level: 0;
+  --size: clamp(150px, 26vmin, 230px);
+  position: relative; width: var(--size); height: var(--size);
+  animation: vc-float 6s ease-in-out infinite;
+}
+.vc-orb-core, .vc-orb-glow { position: absolute; inset: 0; border-radius: 50%; }
+.vc-orb-core {
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95), transparent 34%),
+    radial-gradient(circle at 70% 75%, var(--signal-dim), transparent 60%),
+    linear-gradient(160deg, var(--signal-soft), var(--signal));
+  box-shadow: 0 18px 50px rgba(29, 100, 200, 0.35), inset 0 -10px 30px rgba(10, 40, 90, 0.35);
+  transform: scale(calc(0.92 + var(--level) * 0.22));
+  transition: transform 80ms linear, filter 300ms ease;
+}
+.vc-orb-glow {
+  background: radial-gradient(circle, rgba(74, 143, 227, 0.55), transparent 65%);
+  transform: scale(calc(1.15 + var(--level) * 0.6));
+  opacity: calc(0.35 + var(--level) * 0.65);
+  filter: blur(14px);
+  transition: transform 80ms linear, opacity 120ms linear;
+}
+/* Idle / saving: dim and still. Connecting / thinking: slow shimmer. */
+.vc-orb[data-state='idle'] .vc-orb-core, .vc-orb[data-state='saving'] .vc-orb-core { filter: saturate(0.5) brightness(1.05); }
+.vc-orb[data-state='connecting'] .vc-orb-core,
+.vc-orb[data-state='thinking'] .vc-orb-core { animation: vc-shimmer 1.6s ease-in-out infinite; }
+/* Listening: it reacts to your voice, but quieter than when it talks. */
+.vc-orb[data-state='listening'] .vc-orb-core { transform: scale(calc(0.9 + var(--level) * 0.08)); filter: saturate(0.8); }
+.vc-orb[data-state='listening'] .vc-orb-glow { opacity: calc(0.2 + var(--level) * 0.3); }
+.vc-orb[data-state='speaking'] { animation-duration: 3s; }
+
+@keyframes vc-float { 0%, 100% { translate: 0 -6px; } 50% { translate: 0 8px; } }
+@keyframes vc-shimmer { 50% { filter: brightness(1.25) saturate(1.1); } }
+
+@media (max-width: 1100px) {
+  .pr-vchat { grid-template-columns: minmax(0, 1fr); }
+  .pr-vchat .pr-side { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vc-orb, .vc-orb-core { animation: none !important; }
+}
+
+/* Setup: the voice choice under "How you'll talk". */
+.pr-voice-gender { margin-top: 12px; }

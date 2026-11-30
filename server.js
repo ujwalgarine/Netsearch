@@ -12,6 +12,7 @@ import { createAuth, sameOriginOnly } from './lib/auth.js';
 import * as store from './lib/store.js';
 import * as insights from './lib/insights.js';
 import * as practice from './lib/practice.js';
+import * as voice from './lib/voice.js';
 import { loadOptout } from './lib/enrich.js';
 import { workRoutes } from './lib/work.js';
 import rateLimit from 'express-rate-limit';
@@ -28,6 +29,8 @@ const production = process.env.NODE_ENV === 'production';
 const hasRealKey = Boolean(apiKey) && !apiKey.startsWith('sk-your');
 const openai = hasRealKey ? new OpenAI({ apiKey }) : null;
 const hasExa = Boolean(exaKey) && !exaKey.startsWith('your-');
+// Voice practice (optional): an ElevenLabs agent. Without these settings the voice button stays hidden.
+const voiceCfg = voice.voiceConfig();
 
 // Accounts (Supabase). Only the publishable/anon key is used; row level security in
 // supabase/schema.sql protects the data. It is used on this server only.
@@ -50,7 +53,7 @@ app.use(
         'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://unpkg.com'],
         'font-src': ["'self'", 'https://fonts.gstatic.com', 'https://unpkg.com'],
         'img-src': ["'self'", 'data:', 'https:'], // profile photos come from many hosts
-        'connect-src': ["'self'", 'https://assets.uberdesigner.ai'], // the landing hero fetches its log images for byte progress
+        'connect-src': ["'self'", 'https://assets.uberdesigner.ai', 'wss://api.elevenlabs.io', 'wss://api.us.elevenlabs.io'], // the landing hero fetches its log images for byte progress
         'upgrade-insecure-requests': production ? [] : null,
       },
     },
@@ -139,7 +142,7 @@ Rules:
 
 
 app.get('/api/status', (_req, res) => {
-  res.json({ mock: !openai, people: Boolean(openai && hasExa), model: MODEL });
+  res.json({ mock: !openai, people: Boolean(openai && hasExa), model: MODEL, voice: Boolean(voiceCfg) });
 });
 
 app.delete('/api/account', wrap((req, res) => auth.deleteAccount(req, res)));
@@ -282,6 +285,7 @@ app.post('/api/practice', llmLimiter, wrap(async (req, res) => {
   const { db, user } = req.auth;
   const { setup, error } = practice.parseSetup(req.body);
   if (error) return res.status(400).json({ error });
+  if (setup.mode === 'voice' && !voiceCfg) return res.status(400).json({ error: 'Voice practice is off on this server. Pick text, or add the ElevenLabs settings to .env.' });
   const conn = await practice.getConnection(db, user.id, setup.connection_id);
   if (!conn) return notFound(res);
   const context = await practice.mapContext(db, user.id, conn.conversation_id, conn.person_key);
@@ -347,6 +351,43 @@ app.post('/api/practice/:id/hint', llmLimiter, wrap(async (req, res) => {
   } catch (err) {
     return sendError(res, err);
   }
+}));
+
+// Voice practice: a one-time signed URL for the ElevenLabs agent, with this session's persona.
+app.post('/api/practice/:id/voice', llmLimiter, wrap(async (req, res) => {
+  if (!voiceCfg) return res.status(503).json({ error: 'Voice practice is off. Add ELEVENLABS_API_KEY and ELEVENLABS_PRACTICE_AGENT_ID to .env and restart the server.' });
+  const { db, user } = req.auth;
+  const s = await practice.getSession(db, user.id, req.params.id);
+  if (!s) return notFound(res);
+  if (s.status !== 'active') return res.status(409).json({ error: 'This practice chat has ended.' });
+  const history = await practice.getMessages(db, user.id, s.id);
+  try {
+    res.json(await voice.startCall(voiceCfg, s, history));
+  } catch (err) {
+    if (err instanceof voice.VoiceError) return res.status(err.status).json({ error: err.message });
+    throw err;
+  }
+}));
+
+// After a voice call: import its transcript from ElevenLabs into the session. Safe to call twice.
+app.post('/api/practice/:id/voice/finish', wrap(async (req, res) => {
+  if (!voiceCfg) return res.status(503).json({ error: 'Voice practice is off.' });
+  const { db, user } = req.auth;
+  const conversationId = String(req.body?.conversation_id ?? '');
+  const s = await practice.getSession(db, user.id, req.params.id);
+  if (!s) return notFound(res);
+  if (s.status !== 'active') return res.status(409).json({ error: 'This practice chat has ended.' });
+  if ((s.scenario_json.voice_calls ?? []).includes(conversationId)) return res.json({ imported: 0, already: true });
+  let messages;
+  try {
+    messages = await voice.fetchTranscript(voiceCfg, s.id, conversationId);
+  } catch (err) {
+    if (err instanceof voice.VoiceError) return res.status(err.status).json({ error: err.message });
+    throw err;
+  }
+  if (messages.length) await practice.addMessages(db, user.id, s.id, messages);
+  await voice.markImported(db, user.id, s, conversationId);
+  res.json({ imported: messages.length });
 }));
 
 // Ends the chat and returns the feedback report. Idempotent: later calls return the stored report.
