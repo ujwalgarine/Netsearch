@@ -247,11 +247,25 @@
             </div>
           </fieldset>
 
+          <fieldset class="pr-step">
+            <legend><span class="pr-num">05</span>Their tone</legend>
+            <div class="pr-options pr-tones" role="radiogroup">
+              <label class="pr-option"><input type="radio" name="tone" value="casual" /><i class="ph-light ph-coffee" aria-hidden="true"></i><span><strong>Casual</strong><small>Relaxed, jokes, first names</small></span></label>
+              <label class="pr-option"><input type="radio" name="tone" value="professional" checked /><i class="ph-light ph-briefcase" aria-hidden="true"></i><span><strong>Professional</strong><small>Friendly but businesslike</small></span></label>
+              <label class="pr-option"><input type="radio" name="tone" value="formal" /><i class="ph-light ph-buildings" aria-hidden="true"></i><span><strong>Formal</strong><small>Reserved, expects polish</small></span></label>
+            </div>
+          </fieldset>
+
           <fieldset class="pr-step" id="pr-mode-step" hidden>
-            <legend><span class="pr-num">05</span>How you'll talk</legend>
+            <legend><span class="pr-num">06</span>How you'll talk</legend>
             <div class="pr-options pr-modes" role="radiogroup">
               <label class="pr-option"><input type="radio" name="mode" value="text" checked /><i class="ph-light ph-chat-text" aria-hidden="true"></i><span><strong>Text</strong><small>Type back and forth</small></span></label>
               <label class="pr-option"><input type="radio" name="mode" value="voice" /><i class="ph-light ph-microphone" aria-hidden="true"></i><span><strong>Voice</strong><small>Talk out loud, like a real call</small></span></label>
+            </div>
+            <div class="segmented pr-voice-gender" id="pr-voice-gender" role="radiogroup" aria-label="Their voice" hidden>
+              <label class="seg-opt"><input type="radio" name="voice_gender" value="auto" checked /><span>Voice: auto (their pronouns)</span></label>
+              <label class="seg-opt"><input type="radio" name="voice_gender" value="female" /><span>Female</span></label>
+              <label class="seg-opt"><input type="radio" name="voice_gender" value="male" /><span>Male</span></label>
             </div>
           </fieldset>
 

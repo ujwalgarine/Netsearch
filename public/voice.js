@@ -28,6 +28,11 @@ fetch('/api/status')
   })
   .catch(() => {});
 
+// The "Their voice" choice only matters for voice practice.
+$('pr-form').addEventListener('change', () => {
+  $('pr-voice-gender').hidden = new FormData($('pr-form')).get('mode') !== 'voice';
+});
+
 // ---------------------------------------------------------------------------
 // View
 // ---------------------------------------------------------------------------
@@ -174,7 +179,7 @@ async function startCall() {
       dynamic_variables: start.dynamic_variables,
       conversation_config_override: {
         conversation: { max_duration_seconds: start.max_duration_seconds },
-        ...(start.voice_id ? { tts: { voice_id: start.voice_id } } : {}),
+        tts: { ...(start.voice_id ? { voice_id: start.voice_id } : {}), ...(start.speech ?? {}) }, // voice + tone's pace
       },
     }));
   };

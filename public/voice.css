@@ -60,3 +60,6 @@
 @media (prefers-reduced-motion: reduce) {
   .vc-orb, .vc-orb-core { animation: none !important; }
 }
+
+/* Setup: the voice choice under "How you'll talk". */
+.pr-voice-gender { margin-top: 12px; }

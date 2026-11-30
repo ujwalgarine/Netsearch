@@ -203,7 +203,7 @@ form.addEventListener('submit', async (e) => {
   start.disabled = true;
   start.firstChild.textContent = 'Setting the table… ';
   try {
-    const s = await request('POST', '/api/practice', { connection_id: connSelect.value, goal, mood: data.get('mood'), length: data.get('length'), mode: data.get('mode') || 'text' });
+    const s = await request('POST', '/api/practice', { connection_id: connSelect.value, goal, mood: data.get('mood'), length: data.get('length'), mode: data.get('mode') || 'text', tone: data.get('tone') || 'professional', voice_gender: data.get('voice_gender') || 'auto' });
     navigate(`/app/practice/${s.id}`);
   } catch (err) {
     formError.textContent = err.message;
@@ -505,7 +505,7 @@ function renderReport(s, report) {
   const h = el('h2', 'page-title');
   h.append(document.createTextNode('How it went with '), el('span', 'accent', s.persona?.first_name ?? 'them'), document.createTextNode('.'));
   const meta = el('p', 'pr-report-meta mono');
-  meta.textContent = [s.connection?.name && `For ${s.connection.name}`, fmtDay(s.ended_at || s.created_at), s.goal, `${MOOD_LABEL[s.mood] ?? s.mood} mood`, s.mode === 'voice' && 'Voice'].filter(Boolean).join(' · ');
+  meta.textContent = [s.connection?.name && `For ${s.connection.name}`, fmtDay(s.ended_at || s.created_at), s.goal, `${MOOD_LABEL[s.mood] ?? s.mood} mood`, s.tone && `${s.tone[0].toUpperCase()}${s.tone.slice(1)} tone`, s.mode === 'voice' && 'Voice'].filter(Boolean).join(' · ');
   head.append(back, el('p', 'label', `Fig. 04 · Debrief${s.demo ? ' · Demo' : ''}`), h, meta);
   root.append(head);
 
